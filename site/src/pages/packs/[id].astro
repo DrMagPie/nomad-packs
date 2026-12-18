@@ -78,7 +78,7 @@ const jsonld = {
   <p class="desc">{pack.description}</p>
 
   <div class="deployrow">
-    <button class="deploy" id="deploybtn" data-pack={pack.id} data-registry="github.com/Nomploy/nomad-packs">Deploy to Nomploy →</button>
+    <button class="deploy" id="deploybtn" data-pack={pack.id} data-registry="github.com/DrMagPie/nomad-packs">Deploy to Nomploy →</button>
     <button class="deploy-cfg" id="deploycfg" type="button">set panel…</button>
   </div>
 
@@ -89,7 +89,7 @@ const jsonld = {
   <details class="oneliner">
     <summary>…or one line (add registry + run)</summary>
     <div class="addcmd">
-      <div class="cmd" id="onecmd">{`curl -fsSL https://packs.nomploy.com/install.sh | sh -s -- ${pack.id}`}</div>
+      <div class="cmd" id="onecmd">{`curl -fsSL https://drmagpie.github.io/nomad-packs/install.sh | sh -s -- ${pack.id}`}</div>
       <button class="copy" data-copy="#onecmd">Copy</button>
     </div>
     <p class="olhint">Needs <code>nomad-pack</code> on PATH. The script only adds the <code>nomploy</code> registry and runs this pack.</p>

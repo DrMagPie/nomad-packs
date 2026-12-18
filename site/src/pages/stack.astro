@@ -228,7 +228,7 @@ const base = import.meta.env.BASE_URL;
   const DATA = JSON.parse(document.getElementById("stackdata").textContent);
   const STACKS = JSON.parse(document.getElementById("stacksdata").textContent);
   const byId = Object.fromEntries(DATA.map((d) => [d.id, d]));
-  const REGISTRY = "github.com/Nomploy/nomad-packs";
+  const REGISTRY = "github.com/DrMagPie/nomad-packs";
   const boxes = [...document.querySelectorAll('.picker input[type=checkbox]')];
   const $ = (id) => document.getElementById(id);
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

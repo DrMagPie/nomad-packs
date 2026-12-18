@@ -86,9 +86,9 @@ function parseImageRef(image) {
   return { repo, tag: label, pinned };
 }
 
-const REPO_URL = "https://github.com/Nomploy/nomad-packs";
+const REPO_URL = "https://github.com/DrMagPie/nomad-packs";
 
-export const REGISTRY_URL = "github.com/Nomploy/nomad-packs";
+export const REGISTRY_URL = "github.com/DrMagPie/nomad-packs";
 export { REPO_URL };
 
 // Human categories for grouping/filtering (pack id -> category).

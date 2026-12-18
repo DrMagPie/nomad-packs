@@ -72,7 +72,7 @@ const builderHref = `${base}stack/?packs=${stack.packs.join(",")}`;
 
   <div class="section-title">Deploy</div>
   <div class="deployrow">
-    <button class="deploy" id="deploybtn" data-packs={stack.packs.join(",")} data-stack={stack.id} data-registry="github.com/Nomploy/nomad-packs">Deploy stack to Nomploy →</button>
+    <button class="deploy" id="deploybtn" data-packs={stack.packs.join(",")} data-stack={stack.id} data-registry="github.com/DrMagPie/nomad-packs">Deploy stack to Nomploy →</button>
     <button class="deploy-cfg" id="deploycfg" type="button">set panel…</button>
   </div>
   {stack.profiles && stack.profiles.length > 0 && (
@@ -80,7 +80,7 @@ const builderHref = `${base}stack/?packs=${stack.packs.join(",")}`;
       <span class="plabel">Profiles</span>
       {stack.profiles.map((pr) => (
         <div class="profrow">
-          <button class="deploy ghost" data-packs={pr.packs.join(",")} data-stack={`${stack.id}:${pr.id}`} data-registry="github.com/Nomploy/nomad-packs">Deploy “{pr.name}” →</button>
+          <button class="deploy ghost" data-packs={pr.packs.join(",")} data-stack={`${stack.id}:${pr.id}`} data-registry="github.com/DrMagPie/nomad-packs">Deploy “{pr.name}” →</button>
           <span class="prpacks">{pr.packs.join(" · ")}</span>
         </div>
       ))}
