@@ -23,9 +23,21 @@ variable "image" {
 }
 
 variable "port" {
-  description = "Host port for the Homarr web UI. The container listens on 7575."
+  description = "Host/overlay port for the Homarr web UI (maps to container port 7575 in bridge mode)."
   type        = number
   default     = 7575
+}
+
+variable "network_mode" {
+  description = "Nomad network mode: \"bridge\" (isolated netns + *.service.consul DNS, recommended — avoids port 3000 conflict with nomploy) or \"host\"."
+  type        = string
+  default     = "bridge"
+}
+
+variable "dns_servers" {
+  description = "Cluster DNS servers injected in bridge mode to resolve *.service.consul (default: nomploy hub WireGuard IP)."
+  type        = list(string)
+  default     = ["10.10.0.1"]
 }
 
 variable "secret_encryption_key" {
