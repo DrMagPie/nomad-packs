@@ -15,18 +15,37 @@ job "[[ var "job_name" . ]]" {
     count = 1
 
     network {
-      mode = "host"
+      mode = "[[ var "network_mode" . ]]"
+      [[- if eq (var "network_mode" .) "bridge" ]]
+      dns {
+        servers  = [[ var "dns_servers" . | toStringList ]]
+        searches = ["service.consul"]
+      }
+      port "http" {
+        static = [[ var "port" . ]]
+        to     = 9091
+      }
+      port "peer" {
+        static = [[ var "peer_port" . ]]
+        to     = [[ var "peer_port" . ]]
+      }
+      [[- else ]]
       port "http" {
         static = [[ var "port" . ]]
       }
       port "peer" {
         static = [[ var "peer_port" . ]]
       }
+      [[- end ]]
     }
 
     service {
       name     = "[[ var "job_name" . ]]"
+      [[- if eq (var "network_mode" .) "bridge" ]]
+      provider = "consul"
+      [[- else ]]
       provider = "nomad"
+      [[- end ]]
       port     = "http"
     }
 
@@ -42,18 +61,28 @@ job "[[ var "job_name" . ]]" {
 
       config {
         image        = "[[ var "image" . ]]"
+        [[- if eq (var "network_mode" .) "host" ]]
         network_mode = "host"
+        [[- end ]]
         ports        = ["http", "peer"]
         mount {
           type   = "volume"
           target = "/config"
-          source = "[[ var "data_volume" . ]]"
+          source = "[[ var "config_volume" . ]]"
         }
+        [[- if ne (var "data_host_path" .) "" ]]
+        mount {
+          type   = "bind"
+          target = "/data"
+          source = "[[ var "data_host_path" . ]]"
+        }
+        [[- else ]]
         mount {
           type   = "volume"
-          target = "/downloads"
-          source = "[[ var "downloads_volume" . ]]"
+          target = "/data"
+          source = "[[ var "data_volume" . ]]"
         }
+        [[- end ]]
         mount {
           type   = "volume"
           target = "/watch"
@@ -62,10 +91,19 @@ job "[[ var "job_name" . ]]" {
       }
 
       env {
-        PUID          = "[[ var "puid" . ]]"
-        PGID          = "[[ var "pgid" . ]]"
-        TZ            = "[[ var "tz" . ]]"
-        PEERPORT      = "[[ var "peer_port" . ]]"
+        PUID                                = "[[ var "puid" . ]]"
+        PGID                                = "[[ var "pgid" . ]]"
+        TZ                                  = "[[ var "tz" . ]]"
+        PEERPORT                            = "[[ var "peer_port" . ]]"
+        TRANSMISSION_DOWNLOAD_DIR           = "/data/torrents/complete"
+        TRANSMISSION_INCOMPLETE_DIR         = "/data/torrents/incomplete"
+        TRANSMISSION_INCOMPLETE_DIR_ENABLED = "true"
+        [[- if ne (var "user" .) "" ]]
+        USER                                = "[[ var "user" . ]]"
+        [[- end ]]
+        [[- if ne (var "pass" .) "" ]]
+        PASS                                = "[[ var "pass" . ]]"
+        [[- end ]]
       }
 
       resources {

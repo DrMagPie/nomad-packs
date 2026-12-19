@@ -23,7 +23,7 @@ variable "image" {
 }
 
 variable "port" {
-  description = "Host port for the Transmission web UI."
+  description = "Host/overlay port for the Transmission web UI (maps to container port 9091 in bridge mode)."
   type        = number
   default     = 9091
 }
@@ -34,22 +34,52 @@ variable "peer_port" {
   default     = 51413
 }
 
-variable "data_volume" {
-  description = "Named volume mounted at /config (settings, resume data)."
+variable "network_mode" {
+  description = "Nomad network mode: \"bridge\" (isolated netns + *.service.consul DNS, recommended) or \"host\" (direct 0.0.0.0 host ports)."
   type        = string
-  default     = "transmission_data"
+  default     = "bridge"
 }
 
-variable "downloads_volume" {
-  description = "Named volume mounted at /downloads — completed and in-progress downloads."
+variable "dns_servers" {
+  description = "Cluster DNS servers injected in bridge mode to resolve *.service.consul (default: nomploy hub WireGuard IP)."
+  type        = list(string)
+  default     = ["10.10.0.1"]
+}
+
+variable "config_volume" {
+  description = "Named volume mounted at /config (settings, resume data)."
   type        = string
-  default     = "transmission_downloads"
+  default     = "transmission_config"
+}
+
+variable "data_volume" {
+  description = "Named volume mounted at /data (downloads live under /data/torrents). Share \"media_data\" with sonarr/radarr/jellyfin for instant hardlink imports."
+  type        = string
+  default     = "media_data"
+}
+
+variable "data_host_path" {
+  description = "Optional absolute host directory to bind-mount at /data instead of data_volume (e.g. \"/srv/data\" or \"/mnt/media\"). Leave empty to use data_volume."
+  type        = string
+  default     = ""
 }
 
 variable "watch_volume" {
   description = "Named volume mounted at /watch — drop .torrent files here to auto-add them."
   type        = string
   default     = "transmission_watch"
+}
+
+variable "user" {
+  description = "Optional Web UI / RPC username (USER). Leave empty to disable built-in auth."
+  type        = string
+  default     = ""
+}
+
+variable "pass" {
+  description = "Optional Web UI / RPC password (PASS). Leave empty to disable built-in auth."
+  type        = string
+  default     = ""
 }
 
 variable "puid" {
