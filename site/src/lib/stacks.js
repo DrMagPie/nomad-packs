@@ -76,12 +76,12 @@ export const STACKS = [
     tagline: "The *arr stack: find, grab, organize, stream",
     description:
       "A hands-off media pipeline: Prowlarr manages indexers, Sonarr and Radarr grab TV and movies, Bazarr fetches subtitles, Transmission (or qBittorrent) downloads them, Jellyfin streams the library, Jellyseerr takes requests, and Homarr ties it together on one dashboard. All packs default to bridge networking with Consul DNS and share /data (media_data) for instant hardlink imports.",
-    packs: ["prowlarr", "sonarr", "radarr", "bazarr", "transmission", "jellyfin", "jellyseerr", "homarr"],
+    packs: ["prowlarr", "sonarr", "radarr", "bazarr", "transmission", "jellyfin", "jellyseerr"],
     profiles: [
       {
         id: "transmission",
         name: "Transmission + Homarr (recommended)",
-        packs: ["prowlarr", "sonarr", "radarr", "bazarr", "transmission", "jellyfin", "jellyseerr", "homarr"],
+        packs: ["prowlarr", "sonarr", "radarr", "bazarr", "transmission", "jellyfin", "jellyseerr"],
       },
       {
         id: "qbittorrent",
