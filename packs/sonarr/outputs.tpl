@@ -1,10 +1,19 @@
-Sonarr deployed as job "[[ var "job_name" . ]]" (host-networked on port [[ var "port" . ]]).
+Sonarr deployed as job "[[ var "job_name" . ]]" (network_mode=[[ var "network_mode" . ]], port [[ var "port" . ]]).
 
+[[- if eq (var "network_mode" .) "bridge" ]]
+Internal:  http://[[ var "job_name" . ]].service.consul:[[ var "port" . ]] (or http://[[ var "job_name" . ]]:[[ var "port" . ]] from sibling bridge packs)
+Discovery: Consul service "[[ var "job_name" . ]]" (attach a domain in nomploy for Traefik ingress)
+[[- else ]]
 Open:      http://<node-ip>:[[ var "port" . ]]
 Discovery: Nomad service "[[ var "job_name" . ]]" (provider=nomad)
+[[- end ]]
 Config:    Docker volume "[[ var "config_volume" . ]]" (/config) — back it up
+[[- if ne (var "data_host_path" .) "" ]]
+Media:     Host bind "[[ var "data_host_path" . ]]" (/data) — TV library + downloads
+[[- else ]]
 Media:     Docker volume "[[ var "data_volume" . ]]" (/data) — TV library + downloads
+[[- end ]]
 
-Add indexers (or connect the prowlarr pack), a download client (the qbittorrent pack), and your root folder under
-/data/tv. Keep Sonarr, the download client, and your media server on the SAME /data volume so imports use fast
-hardlinks/atomic moves. Serves plain HTTP — front it with a reverse proxy for TLS. Grab content you're entitled to.
+Add indexers (connect prowlarr at http://prowlarr:9696), a download client (transmission at http://transmission:9091),
+and your root folder under /data/tv. Keep Sonarr, the download client, and Jellyfin on the SAME /data volume so
+imports use fast hardlinks/atomic moves. Serves plain HTTP — front it with a reverse proxy for TLS.
