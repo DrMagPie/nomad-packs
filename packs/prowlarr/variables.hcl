@@ -23,9 +23,21 @@ variable "image" {
 }
 
 variable "port" {
-  description = "Host port for the Prowlarr web UI."
+  description = "Host/overlay port for the Prowlarr web UI (maps to container port 9696 in bridge mode)."
   type        = number
   default     = 9696
+}
+
+variable "network_mode" {
+  description = "Nomad network mode: \"bridge\" (isolated netns + *.service.consul DNS, recommended) or \"host\" (direct 0.0.0.0 host ports)."
+  type        = string
+  default     = "bridge"
+}
+
+variable "dns_servers" {
+  description = "Cluster DNS servers injected in bridge mode to resolve *.service.consul (default: nomploy hub WireGuard IP)."
+  type        = list(string)
+  default     = ["10.10.0.1"]
 }
 
 variable "puid" {
