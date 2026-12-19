@@ -15,15 +15,30 @@ job "[[ var "job_name" . ]]" {
     count = 1
 
     network {
-      mode = "host"
+      mode = "[[ var "network_mode" . ]]"
+      [[- if eq (var "network_mode" .) "bridge" ]]
+      dns {
+        servers  = [[ var "dns_servers" . | toStringList ]]
+        searches = ["service.consul"]
+      }
+      port "http" {
+        static = [[ var "port" . ]]
+        to     = [[ var "port" . ]]
+      }
+      [[- else ]]
       port "http" {
         static = [[ var "port" . ]]
       }
+      [[- end ]]
     }
 
     service {
       name     = "[[ var "job_name" . ]]"
+      [[- if eq (var "network_mode" .) "bridge" ]]
+      provider = "consul"
+      [[- else ]]
       provider = "nomad"
+      [[- end ]]
       port     = "http"
     }
 
@@ -39,7 +54,9 @@ job "[[ var "job_name" . ]]" {
 
       config {
         image        = "[[ var "image" . ]]"
+        [[- if eq (var "network_mode" .) "host" ]]
         network_mode = "host"
+        [[- end ]]
         ports        = ["http"]
         shm_size     = 2147483648
       }
