@@ -23,9 +23,21 @@ variable "image" {
 }
 
 variable "port" {
-  description = "Host port for the Radarr web UI."
+  description = "Host/overlay port for the Radarr web UI (maps to container port 7878 in bridge mode)."
   type        = number
   default     = 7878
+}
+
+variable "network_mode" {
+  description = "Nomad network mode: \"bridge\" (isolated netns + *.service.consul DNS, recommended) or \"host\" (direct 0.0.0.0 host ports)."
+  type        = string
+  default     = "bridge"
+}
+
+variable "dns_servers" {
+  description = "Cluster DNS servers injected in bridge mode to resolve *.service.consul (default: nomploy hub WireGuard IP)."
+  type        = list(string)
+  default     = ["10.10.0.1"]
 }
 
 variable "puid" {
@@ -56,6 +68,12 @@ variable "data_volume" {
   description = "Named volume for media + downloads (/data): movie library and the download client's completed folder. Share this volume with your download client and media server for hardlinks/atomic moves."
   type        = string
   default     = "media_data"
+}
+
+variable "data_host_path" {
+  description = "Optional absolute host directory to bind-mount at /data instead of data_volume (e.g. \"/srv/data\" or \"/mnt/media\"). Leave empty to use data_volume."
+  type        = string
+  default     = ""
 }
 
 variable "constraints" {
