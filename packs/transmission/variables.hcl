@@ -35,9 +35,9 @@ variable "peer_port" {
 }
 
 variable "network_mode" {
-  description = "Nomad network mode: \"bridge\" (isolated netns + *.service.consul DNS, recommended) or \"host\" (direct 0.0.0.0 host ports)."
+  description = "Nomad network mode: \"host\" (recommended for BitTorrent — enables UPnP/NAT-PMP, LPD, and direct TCP/UDP peer port 51413 reachability on LAN) or \"bridge\" (isolated netns + *.service.consul DNS)."
   type        = string
-  default     = "bridge"
+  default     = "host"
 }
 
 variable "dns_servers" {
