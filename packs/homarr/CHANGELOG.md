@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- Remove `PORT` env var from the Homarr task: setting `PORT=7575` caused Homarr's internal
+  Next.js server to collide with Homarr's own nginx reverse proxy on `:7575` (`EADDRINUSE`).
+  Leaving `PORT` unset lets Next.js bind internal `:3000` (isolated in bridge mode) behind
+  nginx on `:7575`.
+
 ## 0.2.0
 
 - Default to `bridge` networking (`network_mode` variable: `"bridge"` | `"host"`) with cluster

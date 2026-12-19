@@ -67,11 +67,6 @@ job "[[ var "job_name" . ]]" {
       }
 
       env {
-        [[- if eq (var "network_mode" .) "bridge" ]]
-        PORT                  = "7575"
-        [[- else ]]
-        PORT                  = "[[ var "port" . ]]"
-        [[- end ]]
         SECRET_ENCRYPTION_KEY = "[[ var "secret_encryption_key" . ]]"
       }
 
