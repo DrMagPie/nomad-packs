@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Prevent Seerr's false-positive `/app/config` volume mount warning by creating `/app/config/db`
+  and removing `/app/config/DOCKER` in the `init-config` prestart task before Docker copies up
+  the image's `config/DOCKER` sentinel file.
+
 ## 0.1.0
 
 - Initial release: Seerr (official successor to Jellyseerr/Overseerr) using

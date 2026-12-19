@@ -49,8 +49,10 @@ job "[[ var "job_name" . ]]" {
       mode     = "delay"
     }
 
-    # Seerr runs as non-root UID/GID 1000 (node). Ensure /app/config is writable
-    # on fresh volumes and when migrating an existing root-owned jellyseerr_config volume.
+    # Seerr runs as non-root UID/GID 1000 (node) and checks for /app/config/DOCKER
+    # (baked into the image) to detect an unmounted volume. Pre-creating /app/config/db
+    # keeps the named volume non-empty so Docker doesn't copy up config/DOCKER on first
+    # mount, and rm -f removes it if an earlier deploy already copied it in.
     task "init-config" {
       driver = "docker"
 
@@ -62,7 +64,7 @@ job "[[ var "job_name" . ]]" {
       config {
         image   = "busybox:latest"
         command = "sh"
-        args    = ["-c", "chown -R 1000:1000 /app/config"]
+        args    = ["-c", "mkdir -p /app/config/db && rm -f /app/config/DOCKER && chown -R 1000:1000 /app/config"]
         mount {
           type   = "volume"
           target = "/app/config"
