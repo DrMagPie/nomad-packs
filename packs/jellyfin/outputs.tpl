@@ -1,16 +1,23 @@
-Jellyfin deployed as job "[[ var "job_name" . ]]" (host-networked on port [[ var "port" . ]]).
+Jellyfin deployed as job "[[ var "job_name" . ]]" (network_mode=[[ var "network_mode" . ]], port [[ var "port" . ]]).
 
+[[- if eq (var "network_mode" .) "bridge" ]]
+Internal:  http://[[ var "job_name" . ]].service.consul:[[ var "port" . ]] (or http://[[ var "job_name" . ]]:[[ var "port" . ]] from sibling bridge packs)
+Discovery: Consul service "[[ var "job_name" . ]]" (attach a domain in nomploy for Traefik ingress)
+[[- else ]]
 Web UI:    http://<node-ip>:[[ var "port" . ]]
 Discovery: Nomad service "[[ var "job_name" . ]]" (provider=nomad)
+[[- end ]]
 
 Complete the setup wizard on first visit and create your admin user.
 
-Volumes (Docker named):
+Volumes:
   - [[ var "config_volume" . ]] -> /config  (config, metadata, database)
   - [[ var "cache_volume" . ]]  -> /cache   (transcode/cache)
-  - [[ var "media_volume" . ]]  -> /media   (read-only; your library)
+[[- if ne (var "data_host_path" .) "" ]]
+  - [[ var "data_host_path" . ]] -> /data   (host bind, read-only; add /data/media as your library)
+[[- else ]]
+  - [[ var "data_volume" . ]]   -> /data   (Docker volume, read-only; add /data/media as your library)
+[[- end ]]
 
-The media volume starts empty — populate it and add "/media" as a library. Jellyfin binds
-port [[ var "port" . ]]; to change it, use Dashboard -> Networking after first run (and update
-the port variable to match). Hardware transcoding needs device access (not configured here);
-raise resources.cpu for software transcoding. Pin the job to the node holding the volumes.
+Set enable_vaapi = true to pass /dev/dri for Intel QuickSync / VA-API hardware transcoding. Pin the job to
+the node holding the volumes.

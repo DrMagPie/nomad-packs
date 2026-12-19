@@ -23,9 +23,21 @@ variable "image" {
 }
 
 variable "port" {
-  description = "Host port for the Jellyfin web UI (Jellyfin's default HTTP port; to use another you must also change it in Dashboard -> Networking after first run)."
+  description = "Host/overlay port for the Jellyfin web UI (maps to container port 8096 in bridge mode)."
   type        = number
   default     = 8096
+}
+
+variable "network_mode" {
+  description = "Nomad network mode: \"bridge\" (isolated netns + *.service.consul DNS, recommended) or \"host\" (direct 0.0.0.0 host ports)."
+  type        = string
+  default     = "bridge"
+}
+
+variable "dns_servers" {
+  description = "Cluster DNS servers injected in bridge mode to resolve *.service.consul (default: nomploy hub WireGuard IP)."
+  type        = list(string)
+  default     = ["10.10.0.1"]
 }
 
 variable "config_volume" {
@@ -40,10 +52,22 @@ variable "cache_volume" {
   default     = "jellyfin_cache"
 }
 
-variable "media_volume" {
-  description = "Named volume mounted read-only at /media — fill it with your library."
+variable "data_volume" {
+  description = "Named volume mounted read-only at /data — shared \"media_data\" volume with sonarr/radarr/transmission."
   type        = string
-  default     = "jellyfin_media"
+  default     = "media_data"
+}
+
+variable "data_host_path" {
+  description = "Optional absolute host directory to bind-mount read-only at /data instead of data_volume (e.g. \"/srv/data\" or \"/mnt/media\"). Leave empty to use data_volume."
+  type        = string
+  default     = ""
+}
+
+variable "enable_vaapi" {
+  description = "Pass host /dev/dri into the container for Intel QuickSync / VA-API hardware transcoding."
+  type        = bool
+  default     = false
 }
 
 variable "published_server_url" {
